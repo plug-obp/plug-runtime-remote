@@ -1,42 +1,45 @@
-version='1.0.0'
-apply plugin: 'java'
-apply plugin: 'maven-publish'
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+group = 'org.obpcdl'
+version = '2.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(23)
+    }
+    withSourcesJar()
+    withJavadocJar()
+}
 
 repositories {
-	mavenCentral()
-	maven { url "${OBP2ReadOnlyMavenRepository}" }
+    mavenLocal()
+    mavenCentral()
 }
 
 dependencies {
-	compile group: 'fr.ensta-bretagne', name: 'obp2-runtime', version: '1.0.0'
-
-	compile group: 'com.fasterxml.jackson.core', name:'jackson-databind', version:'2.7.2'
+    api 'org.obpcdl:obp2-runtime:2.0.0'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.2'
 }
 
-compileJava.options.encoding = 'UTF-8'
-sourceSets {
-	main {
-		java { srcDir  'src' }
-		resources { srcDir 'resources'}
-	}
-	test {
-		java { srcDir 'tests/src' }
-		resources { srcDir 'tests/resources'}
-	}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    failOnError = false
 }
 
 publishing {
-	repositories {
-		maven {
-			// change to point to your repo, e.g. http://my.org/repo
-			url = "${OBP2PublishMavenRepository}"
-		}
-	}
-	publications {
-		jar(MavenPublication) {
-			groupId = 'fr.ensta-bretagne'
-			artifactId = 'obp2-runtime-remote'
-			from components.java
-		}
-	}
+    repositories {
+        mavenLocal()
+    }
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
 }
